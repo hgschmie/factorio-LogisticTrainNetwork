@@ -34,7 +34,7 @@ Personal trains can also be registered by mistake.
 
 - In 3.4.0 and 3.4.1, visiting a provider or requester could register a personal train. This was fixed in 3.4.2.
 - Before 3.5.4, attaching or detaching rolling stock could register a personal train. From 3.5.4, coupling or splitting unmanaged trains leaves them unmanaged.
-- Changing an occupied stop between a provider or requester and a fuel station can still reset the parked train's schedule. Move the train away before changing the stop's role. See [#79](https://github.com/hgschmie/factorio-LogisticTrainNetwork/issues/79).
+- Before 3.5.4, switching a provider or requester to a fuel station or back could register a parked personal train and reset its schedule. This was fixed in [#79](https://github.com/hgschmie/factorio-LogisticTrainNetwork/issues/79).
 
 Upgrading preserves existing registrations. To remove one, hover over the train to find its current ID in the info box on the right, then run [`/ltn-forget-train <train-id>`](CONSOLE.md). Restore any erased schedule manually. The command leaves active deliveries in place.
 

@@ -6,6 +6,8 @@ Date: ????
       rolling stock on trains outside LTN control. Thanks to @CoreNest for PR #83.
     - Restore the delivery network when a train with an active delivery changes ID after being
       forgotten, so it can return to a depot if the delivery times out.
+    - Preserve a parked personal train's schedule, interrupts and train group when a provider
+      or requester becomes a fuel station or changes back. Fixes #79.
 ---------------------------------------------------------------------------------------------------
 Version: 3.5.3
 Date: 2026-11-19
