@@ -14,11 +14,12 @@ function TrainArrives(train)
 
     local dispatcher = tools.getDispatcher()
     local stopped_trains = tools.getStoppedTrains()
+    local logisticTrainStops = tools.getAllStops()
 
     ---@cast train.station -?
     local stopID = train.station.unit_number
     ---@cast stopID -?
-    local stop = storage.LogisticTrainStops[stopID]
+    local stop = logisticTrainStops[stopID]
     if not stop then return end
 
     local stop_name = stop.entity.backer_name
@@ -74,8 +75,8 @@ function TrainArrives(train)
             local delivery = dispatcher.Deliveries[train.id]
             if delivery then
                 -- delivery should have been removed when leaving requester. Handle like delivery timeout.
-                local from_entity = storage.LogisticTrainStops[delivery.from_id] and storage.LogisticTrainStops[delivery.from_id].entity
-                local to_entity = storage.LogisticTrainStops[delivery.to_id] and storage.LogisticTrainStops[delivery.to_id].entity
+                local from_entity = logisticTrainStops[delivery.from_id] and logisticTrainStops[delivery.from_id].entity
+                local to_entity = logisticTrainStops[delivery.to_id] and logisticTrainStops[delivery.to_id].entity
 
                 tools.printmsg(1, function()
                     return { 'ltn-message.delivery-removed-depot', tools.richTextForStop(from_entity) or delivery.from, tools.richTextForStop(to_entity) or delivery.to }
@@ -246,6 +247,7 @@ end
 function TrainLeaves(trainID)
     local dispatcher = tools.getDispatcher()
     local stopped_trains = tools.getStoppedTrains()
+    local logisticTrainStops = tools.getAllStops()
 
     local leavingTrain = stopped_trains[trainID] -- checked before every call of TrainLeaves
     ---@cast leavingTrain -?
@@ -253,7 +255,7 @@ function TrainLeaves(trainID)
     local train = leavingTrain.train.valid and leavingTrain.train or nil
 
     local stopID = leavingTrain.stopID
-    local stop = storage.LogisticTrainStops[stopID]
+    local stop = logisticTrainStops[stopID]
     if not stop then
         tools.log(5, 'TrainLeaves', 'Error: StopID [%d] not found in storage.LogisticTrainStops', function()
             return stopID
@@ -508,11 +510,12 @@ end
 function Update_Delivery(old_train_id, new_train)
     local dispatcher = tools.getDispatcher()
     local stopped_trains = tools.getStoppedTrains()
+    local logisticTrainStops = tools.getAllStops()
 
     local delivery = dispatcher.Deliveries[old_train_id]
 
     -- expanded RemoveDelivery(old_train_id) to also update
-    for stopID, stop in pairs(storage.LogisticTrainStops) do
+    for stopID, stop in pairs(logisticTrainStops) do
         if not tools.isStopConsistent(stop) then
             RemoveStop(stopID)
         else

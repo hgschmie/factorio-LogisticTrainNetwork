@@ -10,7 +10,9 @@ local RailCache = require('script.cache')
 --create stop
 ---@param entity LuaEntity
 function CreateStop(entity)
-    if storage.LogisticTrainStops[entity.unit_number] then
+    local logisticTrainStops = tools.getAllStops()
+
+    if logisticTrainStops[entity.unit_number] then
         tools.printmsg(1, function()
             return { 'ltn-message.error-duplicated-unit-number', entity.unit_number }
         end, entity.force)
@@ -214,7 +216,7 @@ function CreateStop(entity)
     -- also fix up the stop entity itself, in case someone meddled with it
     tools.updateTrainStopSettings(stop)
 
-    storage.LogisticTrainStops[entity.unit_number] = stop
+    logisticTrainStops[entity.unit_number] = stop
 
     UpdateStopOutput(stop)
 
@@ -245,7 +247,9 @@ function RemoveStop(stopID, create_ghosts)
     -- clean lookup tables
     RailCache.clearStopEntries(stopID)
 
-    local stop = storage.LogisticTrainStops[stopID]
+    local logisticTrainStops = tools.getAllStops()
+
+    local stop = logisticTrainStops[stopID]
 
     if stop then
         -- remove available train
@@ -275,10 +279,10 @@ function RemoveStop(stopID, create_ghosts)
         end
         if stop.lamp_control and stop.lamp_control.valid then stop.lamp_control.destroy() end
 
-        storage.LogisticTrainStops[stopID] = nil
+        logisticTrainStops[stopID] = nil
     end
 
-    if not next(storage.LogisticTrainStops) then
+    if not next(logisticTrainStops) then
         -- reset tick indexes
         storage.tick_state = 0
         storage.tick_stop_index = nil
@@ -328,10 +332,11 @@ end
 ---@param new_name string
 local function renamedStop(targetID, old_name, new_name)
     local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
 
     -- find identical stop names
     local renameDeliveries = true
-    for stopID, stop in pairs(storage.LogisticTrainStops) do
+    for stopID, stop in pairs(logisticTrainStops) do
         if not tools.isStopConsistent(stop) then
             RemoveStop(stopID)
         elseif stop.entity.unit_number ~= targetID and stop.entity.backer_name == old_name then

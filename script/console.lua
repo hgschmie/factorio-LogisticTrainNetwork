@@ -30,7 +30,7 @@ end
 local function list_network(data, text, network_id)
     ---@type ltn.TrainStop[]
     local stops = {}
-    for stop_id, stop in pairs(storage.LogisticTrainStops) do
+    for stop_id, stop in pairs(tools.getAllStops()) do
         if tools.isStopConsistent(stop) then
             if stop.network_id == network_id then
                 stops[#stops + 1] = stop
@@ -40,9 +40,9 @@ local function list_network(data, text, network_id)
         end
     end
     if #stops == 0 then
-        tools.console(function() return { 'console.ltn_command_list_' .. text .. '_network_id_no', table_size(storage.LogisticTrainStops) } end, data)
+        tools.console(function() return { 'console.ltn_command_list_' .. text .. '_network_id_no', table_size(tools.getAllStops()) } end, data)
     else
-        tools.console(function() return { 'console.ltn_command_list_' .. text .. '_network_id_yes', #stops, table_size(storage.LogisticTrainStops) } end, data)
+        tools.console(function() return { 'console.ltn_command_list_' .. text .. '_network_id_yes', #stops, table_size(tools.getAllStops()) } end, data)
 
         local count = 0
         ---@type LocalisedString

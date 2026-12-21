@@ -82,8 +82,10 @@ function TrainInterface.GetOrCreateNextTempStop(train, schedule_index)
     local stop_schedule_index, stop_id = TrainInterface.GetNextLogisticStop(train, schedule_index)
     if not stop_schedule_index then return end
 
+    local logisticTrainStops = tools.getAllStops()
+
     --unlike ProcessDelivery we need to consider that the stop entity might be gone
-    local stop = storage.LogisticTrainStops[stop_id]
+    local stop = logisticTrainStops[stop_id]
     if not tools.isStopValid(stop) then
         tools.log(5, 'GetOrCreateNextTempStop', 'skipping stop [%d] for train [%d], stop-entity not valid', function()
             return stop_id, train.id

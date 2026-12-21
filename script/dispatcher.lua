@@ -73,7 +73,9 @@ local function DispatcherUpdateStops(event)
     ---@type integer?
     local stopID = storage.tick_stop_index
 
-    if stopID and not storage.LogisticTrainStops[stopID] then
+    local logisticTrainStops = tools.getAllStops()
+
+    if stopID and not logisticTrainStops[stopID] then
         tools.printmsg(2, function()
             return { 'ltn-message.error-invalid-stop-index', stopID }
         end)
@@ -92,7 +94,7 @@ local function DispatcherUpdateStops(event)
         ---@type ltn.TrainStop?
         local stop
         repeat
-            stopID, stop = next(storage.LogisticTrainStops, stopID)
+            stopID, stop = next(logisticTrainStops, stopID)
             if stopID then
                 tools.log(6, 'OnTick', '%d updating stopID %d', function()
                     return event.tick, stopID
@@ -115,14 +117,15 @@ end
 ---@return ltn.TickState?
 local function DispatcherUpdateDeliveries(event)
     local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
 
     -- clean up deliveries in case train was destroyed or removed
     local activeDeliveryTrains = {}
 
     for trainID, delivery in pairs(dispatcher.Deliveries) do
         if not (delivery.train and delivery.train.valid) then
-            local from_entity = storage.LogisticTrainStops[delivery.from_id] and storage.LogisticTrainStops[delivery.from_id].entity
-            local to_entity = storage.LogisticTrainStops[delivery.to_id] and storage.LogisticTrainStops[delivery.to_id].entity
+            local from_entity = logisticTrainStops[delivery.from_id] and logisticTrainStops[delivery.from_id].entity
+            local to_entity = logisticTrainStops[delivery.to_id] and logisticTrainStops[delivery.to_id].entity
 
             tools.printmsg(1, function()
                 return { 'ltn-message.delivery-removed-train-invalid', tools.richTextForStop(from_entity) or delivery.from,
@@ -142,8 +145,8 @@ local function DispatcherUpdateDeliveries(event)
 
             RemoveDelivery(trainID)
         elseif event.tick - delivery.started > LtnSettings.delivery_timeout then
-            local from_entity = storage.LogisticTrainStops[delivery.from_id] and storage.LogisticTrainStops[delivery.from_id].entity
-            local to_entity = storage.LogisticTrainStops[delivery.to_id] and storage.LogisticTrainStops[delivery.to_id].entity
+            local from_entity = logisticTrainStops[delivery.from_id] and logisticTrainStops[delivery.from_id].entity
+            local to_entity = logisticTrainStops[delivery.to_id] and logisticTrainStops[delivery.to_id].entity
 
             tools.printmsg(1, function()
                 return { 'ltn-message.delivery-removed-timeout', tools.richTextForStop(from_entity) or delivery.from,
@@ -265,10 +268,11 @@ end
 ---@return ltn.TickState?
 local function DispatcherApiEvents(event)
     local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
 
     ---@type ltn.EventData.on_stops_updated
     local stops_data = {
-        logistic_train_stops = storage.LogisticTrainStops,
+        logistic_train_stops = logisticTrainStops,
     }
     script.raise_event(on_stops_updated_event, stops_data)
 
@@ -331,8 +335,9 @@ end
 ---@param trainID number
 function RemoveDelivery(trainID)
     local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
 
-    for stopID, stop in pairs(storage.LogisticTrainStops) do
+    for stopID, stop in pairs(logisticTrainStops) do
         local change_lamp = false
         for i = #stop.active_deliveries, 1, -1 do --trainID should be unique => checking matching stop name not required
             if stop.active_deliveries[i] == trainID then

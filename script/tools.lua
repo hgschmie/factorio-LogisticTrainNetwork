@@ -126,7 +126,7 @@ end
 
 --- Convert a Signal or a ItemWithQualityCount into a typed item string. If the quality is 'normal',
 --- omit quality information
----@param item SignalID|ItemWithQualityCount
+---@param item (SignalID|ItemWithQualityCount)?
 ---@return ltn.ItemIdentifier
 function Tools.createItemIdentifier(item)
     assert(item)
@@ -138,7 +138,7 @@ function Tools.createItemIdentifier(item)
 end
 
 --- Convert a fluid name into a typed item string
----@param fluid_name string
+---@param fluid_name string?
 ---@return ltn.ItemIdentifier
 function Tools.createFluidIdentifier(fluid_name)
     assert(fluid_name)
@@ -421,7 +421,7 @@ end
 
 --- Returns True if the internal state of the train stop is consistent. Checks that all internal entities are
 --- valid and functioning.
----@param stop ltn.TrainStop
+---@param stop ltn.TrainStop?
 ---@return boolean is_consistent
 function Tools.isStopConsistent(stop)
     assert(stop)
@@ -560,7 +560,7 @@ end
 -- Train Stop management
 -----------------------------------------------------------------------
 
----@param stop ltn.TrainStop
+---@param stop ltn.TrainStop?
 ---@return boolean disabled True if the stop is disabled
 function Tools.updateTrainStopSettings(stop)
     assert(stop)

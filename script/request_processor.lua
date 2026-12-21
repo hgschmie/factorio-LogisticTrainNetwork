@@ -185,6 +185,7 @@ end
 ---@return ltn.Provider[] providers Returns all potential providers sorted by best to worst. All providers *can* serve the request
 local function get_providers(request, request_stop, metrics)
     local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
 
     ---@type ltn.Provider[]
     local providers = {}
@@ -198,7 +199,7 @@ local function get_providers(request, request_stop, metrics)
     metrics:set('total_count', table_size(provider_candidates))
 
     for provider_id, available_count in pairs(provider_candidates) do
-        local provider_stop = storage.LogisticTrainStops[provider_id]
+        local provider_stop = logisticTrainStops[provider_id]
 
         -- stop must be valid and match requester force
         if not tools.isStopValid(provider_stop, metrics) then goto continue end
@@ -498,7 +499,7 @@ local function select_provider_and_trains(request_stop, primary_is_item, provide
                 end
             end
 
-            local metrics_result = cache_metrics:summarize({ '', }, 'CACHE_METRICS')
+            local metrics_result = cache_metrics:summarize({ '', }, Metrics.CACHE_METRICS)
 
             if table_size(cache_metrics) > 0 then
                 local force = request_stop.entity.force
@@ -662,7 +663,8 @@ local function create_merged_delivery(loading_list, free_train, provider, reques
                 stacks_available = stacks_available - loading_element.stacks
 
                 tools.log(5, 'create_merged_delivery', 'inserted into order %s >> %s: %d %s in %d/%d stacks.', function()
-                    local to = assert(storage.LogisticTrainStops[request.stopID])
+                    local logisticTrainStops = tools.getAllStops()
+                    local to = assert(logisticTrainStops[request.stopID])
                     return provider.stop.entity.backer_name, to.entity.backer_name, loading_element.count, merge_item, loading_element.stacks,
                         free_train.inventory_size
                 end)
@@ -736,8 +738,10 @@ end
 ---@return ltn.TrainStop depot
 local function create_train_schedule(train, loading_list, provider_stop, request_stop)
 
+    local logisticTrainStops = tools.getAllStops()
+
     ---@cast train.station -?
-    local depot = assert(storage.LogisticTrainStops[train.station.unit_number])
+    local depot = assert(logisticTrainStops[train.station.unit_number])
 
     schedule:resetSchedule(train, depot)
 
@@ -776,10 +780,12 @@ end
 ---@param request ltn.Request
 ---@return number?
 function RequestProcessor.processRequest(reqIndex, request)
+    local logisticTrainStops = tools.getAllStops()
+
     local to_id = request.stopID
 
     -- ensure validity of request stop
-    local request_stop = storage.LogisticTrainStops[to_id]
+    local request_stop = logisticTrainStops[to_id]
     if not tools.isStopValid(request_stop) then return nil end
     ---@cast request_stop -?
 
@@ -860,7 +866,7 @@ function RequestProcessor.processRequest(reqIndex, request)
 
             local total_count = provider_metrics:get('total_count')
             local msg = (total_count == 0) and 'ltn-message.no-provider-found' or 'ltn-message.no-provider-available'
-            local metrics_result = provider_metrics:summarize({ '', }, 'PROCESS_REQUEST_METRICS')
+            local metrics_result = provider_metrics:summarize({ '', }, Metrics.PROCESS_REQUEST_METRICS)
 
             tools.printmsg(1, function()
                 return { msg, to_gps, tools.prettyPrint(item_info), { 'ltn-message.network', to_network_id_count, to_network_ids }, metrics_result, total_count }
@@ -962,7 +968,7 @@ function RequestProcessor.processRequest(reqIndex, request)
     -- 5) create load list, merge deliveries if possible
 
     -- fix the loading list, now that we know the train size
-    loading_list = { limit_to_train_capacity(free_train.inventory_size, assert(loading_list[1])) }
+    loading_list = { limit_to_train_capacity(free_train.inventory_size, loading_list[1]) }
 
     ---@type LocalisedString
     local total_stacks_str = primary_is_item
@@ -1028,7 +1034,7 @@ function RequestProcessor.processRequest(reqIndex, request)
     -- update delivery count and lamps on provider and requester
     for _, stop_id in pairs { from_id, to_id } do
         -- update the delivery count in the mod storage
-        local stop = assert(storage.LogisticTrainStops[stop_id])
+        local stop = assert(logisticTrainStops[stop_id])
         stop.active_deliveries[#stop.active_deliveries + 1] = train.id
 
         local current_signal = getLamp(stop)

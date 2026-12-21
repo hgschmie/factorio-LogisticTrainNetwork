@@ -24,19 +24,36 @@ local function initialize(oldVersion, newVersion)
     storage.tick_interval_start = nil -- stores tick of last state 0 for on_dispatcher_updated_event.update_interval
 
     ---- initialize Dispatcher
-    storage.Dispatcher = storage.Dispatcher or {}
+    storage.Dispatcher = storage.Dispatcher or {
+        availableTrains = {},
+        availableTrains_total_capacity = 0,
+        availableTrains_total_fluid_capacity = 0,
+        Provided = {},
+        Provided_by_Stop = {},
+        Requests = {},
+        Requests_by_Stop = {},
+        Pending_Requests = {},
+        RequestAge = {},
+        Deliveries = {},
+        new_Deliveries = {},
+        knownTrains = {},
+    }
 
     -- set in UpdateAllTrains
     storage.Dispatcher.availableTrains = storage.Dispatcher.availableTrains or {}
     storage.Dispatcher.availableTrains_total_capacity = storage.Dispatcher.availableTrains_total_capacity or 0
     storage.Dispatcher.availableTrains_total_fluid_capacity = storage.Dispatcher.availableTrains_total_fluid_capacity or 0
-    storage.Dispatcher.knownTrains = storage.Dispatcher.knownTrains or {}
+
     storage.Dispatcher.Provided = storage.Dispatcher.Provided or {}                 -- dictionary [type,name] used to quickly find available items
     storage.Dispatcher.Provided_by_Stop = storage.Dispatcher.Provided_by_Stop or {} -- dictionary [stopID]; used only by interface
     storage.Dispatcher.Requests = storage.Dispatcher.Requests or {}                 -- array of requests sorted by priority and age; used to loop over all requests
     storage.Dispatcher.Requests_by_Stop = storage.Dispatcher.Requests_by_Stop or {} -- dictionary [stopID]; used to keep track of already handled requests
+
+    storage.Dispatcher.Pending_Requests = storage.Dispatcher.Pending_Requests or {}
     storage.Dispatcher.RequestAge = storage.Dispatcher.RequestAge or {}
     storage.Dispatcher.Deliveries = storage.Dispatcher.Deliveries or {}
+    storage.Dispatcher.new_Deliveries = storage.Dispatcher.new_Deliveries or {}
+    storage.Dispatcher.knownTrains = storage.Dispatcher.knownTrains or {}
 
     ---- initialize stops
     storage.LogisticTrainStops = storage.LogisticTrainStops or {}
@@ -253,13 +270,16 @@ local function updateAllTrains()
 
     RailCache.clear()
 
-    storage.Dispatcher.availableTrains_total_capacity = 0
-    storage.Dispatcher.availableTrains_total_fluid_capacity = 0
-    storage.Dispatcher.availableTrains = {}
+    local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
+
+    dispatcher.availableTrains_total_capacity = 0
+    dispatcher.availableTrains_total_fluid_capacity = 0
+    dispatcher.availableTrains = {}
 
 
     -- remove all parked train from logistic stops
-    for _, stop in pairs(storage.LogisticTrainStops) do
+    for _, stop in pairs(logisticTrainStops) do
         stop.parked_train = nil
         stop.parked_train_id = nil
         UpdateStopOutput(stop)
@@ -279,7 +299,10 @@ end
 
 -- check all deliveries for potentially invalidated entities in surface connections
 local function updateAllDeliveries()
-    for _, delivery in pairs(storage.Dispatcher.Deliveries) do
+
+    local dispatcher = tools.getDispatcher()
+
+    for _, delivery in pairs(dispatcher.Deliveries) do
         local surface_connections = {}
         for _, surface_connection in pairs(delivery.surface_connections) do
             if (surface_connection.entity1 and surface_connection.entity1.valid)
@@ -293,8 +316,10 @@ end
 
 local function checkStopNetworkId()
 
+    local logisticTrainStops = tools.getAllStops()
+
     local stops = {}
-    for stop_id, stop in pairs(storage.LogisticTrainStops) do
+    for stop_id, stop in pairs(logisticTrainStops) do
         if not stop.network_id or stop.network_id == 0 then
             UpdateStop(stop_id, stop)
             if stop.network_id and stop.network_id == 0 then
@@ -320,7 +345,7 @@ end
 
 -- register events
 local function registerEvents()
-    local filters_on_built = { { filter = 'type', type = 'train-stop' } }
+     local filters_on_built = { { filter = 'type', type = 'train-stop' } }
     local filters_on_mined = { { filter = 'type', type = 'train-stop' }, { filter = 'rolling-stock' } }
 
     -- always track built/removed train stops for duplicate name list

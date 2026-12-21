@@ -80,6 +80,7 @@ end
 ---@param stop ltn.TrainStop
 function UpdateStop(stopID, stop)
     local dispatcher = tools.getDispatcher()
+    local logisticTrainStops = tools.getAllStops()
 
     dispatcher.Requests_by_Stop[stopID] = nil
 
@@ -99,9 +100,9 @@ function UpdateStop(stopID, stop)
 
     -- remove invalid trains
     if stop.parked_train and not stop.parked_train.valid then
-        if storage.LogisticTrainStops[stopID] then
-            storage.LogisticTrainStops[stopID].parked_train = nil
-            storage.LogisticTrainStops[stopID].parked_train_id = nil
+        if logisticTrainStops[stopID] then
+            logisticTrainStops[stopID].parked_train = nil
+            logisticTrainStops[stopID].parked_train_id = nil
         end
     end
 

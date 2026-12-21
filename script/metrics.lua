@@ -101,10 +101,9 @@ function Metrics:add_metric(result_collector, metrics_key)
 end
 
 ---@param result_collector any[]
----@param metrics_names string
+---@param metrics_keys string[]
 ---@return any[] result_collector
-function Metrics:summarize(result_collector, metrics_names)
-    local metrics_keys = assert(Metrics[metrics_names]) --[[@as string[] ]]
+function Metrics:summarize(result_collector, metrics_keys)
     for _, metrics_key in pairs(metrics_keys) do
         self:add_metric(result_collector, metrics_key)
     end

@@ -29,7 +29,6 @@ function ScheduleManager.analyzeRecord(wait_conditions)
                 requester = (wait_condition.condition.comparator == '=' and wait_condition.condition.constant == 0),
                 count = (wait_condition.condition.constant or 0)
             }
-            assert(record.name)
 
             if record.provider or record.requester then
                 local key = is_item and tools.createItemIdentifier(record) or tools.createFluidIdentifier(record.name)
@@ -656,7 +655,9 @@ end
 ---@param stop_id uint64
 function ScheduleManager:ensureTemporaryStop(train, stop_id)
     local schedule, current = self.getSchedule(train)
-    local stop = storage.LogisticTrainStops[stop_id]
+    local logisticTrainStops = tools.getAllStops()
+
+    local stop = logisticTrainStops[stop_id]
     if not stop then return end
     local next_stop_index = (current + 1) > #schedule and 1 or current + 1
     local stop_name = self.getStopName(train, next_stop_index)

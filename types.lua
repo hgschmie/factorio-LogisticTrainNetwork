@@ -10,14 +10,14 @@
 ---@field tick_interval_start   uint64?
 ---@field tick_stop_index       integer?
 ---@field tick_request_index    integer?
----@field Dispatcher            ltn.Dispatcher
----@field LogisticTrainStops    table<integer, ltn.TrainStop>
+---@field Dispatcher            ltn.Dispatcher?
+---@field LogisticTrainStops    table<integer, ltn.TrainStop>?
 ---@field ConnectedSurfaces     table<ltn.EntityPairKey, table<ltn.EntityPairKey, ltn.SurfaceConnection>>
----@field StoppedTrains         table<integer, ltn.StoppedTrain>
----@field StopCache             ltn.StopCache
+---@field StoppedTrains         table<integer, ltn.StoppedTrain>?
+---@field StopCache             ltn.StopCache?
 ---@field WagonCapacity         table<string, table<string, number>>
----@field FuelStations          (table<uint64, ltn.TrainStop>)[]
----@field Depots                (table<uint64, ltn.TrainStop>)[]
+---@field FuelStations          (table<uint64, ltn.TrainStop>)[]?
+---@field Depots                (table<uint64, ltn.TrainStop>)[]?
 ---@field ExcludedFromRefuel    table<string, boolean>
 
 ---@type ltn.Storage
