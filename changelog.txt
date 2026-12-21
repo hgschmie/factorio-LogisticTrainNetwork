@@ -1,7 +1,11 @@
 ---------------------------------------------------------------------------------------------------
 Version: 3.5.4
 Date: ????
-  Changes:
+  Bugfixes:
+    - Preserve personal train schedules at providers and requesters after coupling or uncoupling
+      rolling stock on trains outside LTN control. Thanks to @CoreNest for PR #83.
+    - Restore the delivery network when a train with an active delivery changes ID after being
+      forgotten, so it can return to a depot if the delivery times out.
 ---------------------------------------------------------------------------------------------------
 Version: 3.5.3
 Date: 2026-11-19

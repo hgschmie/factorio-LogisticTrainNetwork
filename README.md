@@ -28,17 +28,15 @@ Starting with 2.8.2, if multiple providers exist, LTN will retry with another pr
 
 ### I have a personal train that is not supposed to be managed by LTN and it keeps resetting the train schedule every time I send the train to an LTN stop
 
-Note that this only ever happens in two cases:
-- you sent your train to an LTN depot stop at some point
-- you hit a bug in LTN 3.4.0 or LTN 3.4.1 by sending the train to any LTN stop. This is fixed in 3.4.2
+LTN takes control of a train when it visits a depot. If a known train arrives at a provider or requester without an active delivery, LTN assumes the delivery was lost or timed out. It sends the train back to a depot or clears the schedule if it cannot find a suitable depot.
 
-If you never sent your personal train to an LTN depot and if you run LTN 3.4.2 or later, LTN will not mess with your train's schedule.
+Personal trains can also be registered by mistake.
 
-LTN keeps track of all "known" trains and checks the delivery schedule whenever a train arrives at an LTN station (depot, provider, requester, fuel-station). If you send your personal train to a depot stop, then LTN assumes you want it to take over managing the train and registers it as "known".
+- In 3.4.0 and 3.4.1, visiting a provider or requester could register a personal train. This was fixed in 3.4.2.
+- Before 3.5.4, attaching or detaching rolling stock could register a personal train. From 3.5.4, coupling or splitting unmanaged trains leaves them unmanaged.
+- Changing an occupied stop between a provider or requester and a fuel station can still reset the parked train's schedule. Move the train away before changing the stop's role. See [#79](https://github.com/hgschmie/factorio-LogisticTrainNetwork/issues/79).
 
-If the train is "known" to LTN and you take over manual control again and send it to any LTN station (provider or requester), LTN will check whether the train is "known" and a delivery exists for it. If LTN can't find a delivery, it assumes that the train had a delivery, and it got somehow lost (timed out, was cancelled etc.), so the train is now running on a schedule for a delivery that no longer exists. In that case, LTN tries to send the train back to a depot without following the route by resetting the schedule.
-
-This can be solved by telling LTN to "forget" that train. Find the train id (if you hover over the train, it is shown in the info box on the right). Then run the console command `/ltn-forget-train <the train id>`. This removes the train from LTN and it will then no longer touch the train schedule. This is a permanent fix that will last until you send your train to an LTN Depot again.
+Upgrading preserves existing registrations. To remove one, hover over the train to find its current ID in the info box on the right, then run [`/ltn-forget-train <train-id>`](CONSOLE.md). Restore any erased schedule manually. The command leaves active deliveries in place.
 
 ### What is 'Advanced Cross-Surface Delivery'?
 
