@@ -466,6 +466,7 @@ function ScheduleManager:resetSchedule(train, depot_stop, force_reset)
         -- on_train_state_changed with train.state == wait_station event which may throw
         -- other mods off -- see https://forums.factorio.com/viewtopic.php?t=130803
         if depot_record and depot_record.station == depot_stop.entity.backer_name then
+            ---@cast depot_record.wait_conditions -?
             if #depot_record.wait_conditions > 0 then return end
             -- the train was just sent into the depot and the schedule record does not yet have the right wait condition.
             -- use the worst API on LuaSchedule to add one

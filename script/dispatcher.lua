@@ -272,9 +272,11 @@ local function DispatcherApiEvents(event)
     }
     script.raise_event(on_stops_updated_event, stops_data)
 
+    local tick_interval_start = storage.tick_interval_start or event.tick
+
     ---@type ltn.EventData.on_dispatcher_updated
     local dispatcher_data = {
-        update_interval = event.tick - storage.tick_interval_start --[[@as integer]],
+        update_interval = event.tick - tick_interval_start,
         provided_by_stop = dispatcher.Provided_by_Stop,
         requests_by_stop = dispatcher.Pending_Requests,
         new_deliveries = dispatcher.new_Deliveries,

@@ -22,7 +22,7 @@ function CreateStop(entity)
         return
     end
 
-    local stop_offset = ltn_stop_entity_names[entity.name]
+    local stop_offset = ltn_stop_entity_names[entity.name] or 0
     local posIn, posOut, search_area
 
     tools.log(7, 'CreateStop', 'Stop created at %d/%d, orientation %d', function()
