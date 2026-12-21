@@ -549,7 +549,11 @@ function Update_Delivery(old_train_id, new_train)
 
     dispatcher.Deliveries[old_train_id] = nil
 
-    tools.reassignTrainRecord(old_train_id, new_train)
+    -- Forgetting a train removes its record but leaves any active delivery in place.
+    if not tools.reassignTrainRecord(old_train_id, new_train) and delivery then
+        local known_train = tools.getOrCreateKnownTrain(new_train)
+        known_train.current_network_id = delivery.network_id or known_train.current_network_id
+    end
 
     if delivery then
         ---@type ltn.EventData.on_delivery_reassigned
