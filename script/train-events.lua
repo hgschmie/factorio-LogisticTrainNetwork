@@ -492,6 +492,7 @@ function TrainLeaves(trainID)
     stopped_trains[trainID] = nil
 end
 
+---@param event EventData.on_train_changed_state
 function OnTrainStateChanged(event)
     local stopped_trains = tools.getStoppedTrains()
 

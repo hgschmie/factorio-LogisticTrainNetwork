@@ -71,6 +71,7 @@ function CreateStop(entity)
         return
     end
 
+    ---@type LuaEntity?, LuaEntity?, LuaEntity?
     local input, output, lampctrl
     -- handle blueprint ghosts and existing IO entities preserving circuit connections
     local ghosts = entity.surface.find_entities(search_area)

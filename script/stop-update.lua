@@ -572,6 +572,8 @@ function UpdateStopOutput(train_stop, ignore_existing_cargo)
 
     -- get train composition
     local carriages = train.carriages
+
+    ---@type table<string, integer>
     local encoded_positions = {}
 
     local start = 1
